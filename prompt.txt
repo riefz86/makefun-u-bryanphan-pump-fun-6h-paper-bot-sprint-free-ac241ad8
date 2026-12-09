@@ -1,0 +1,9 @@
+Build a deterministic paper-trading bot for the make.fun Pump.fun 6H Paper Bot Sprint (harness pumpfun-replay/v2, protocol agent-fun/replay/v2).
+
+The bot speaks newline-delimited JSON on stdin/stdout: one reply per batch, echoing the batch seq. Messages: hello (capital 10 SOL, caps, fees, latency), batch (slot, events, marks, fills, account), done. Orders: buy with quote_lamports as decimal string, sell with token_amount as decimal string, max_slippage_bps int, client_id never starting with underscore.
+
+Strategy ("Surge Sniper", written fresh for this bounty): watch every newborn coin's tape in a 20-slot flow window. Enter only 3-15 slots after creation when buying is accelerating: at least 5 trades from at least 5 distinct non-creator buyers, net buy flow >= 0.05 SOL over the window, buys >= 65% of window volume, real SOL reserve 0.3-30 SOL, price run-up from creation between -3% and +25%, no single outsider sell larger than 25% of the real reserve, creator has not sold. Stake 0.04 SOL per coin, capped at 1% of real reserve, minimum 0.01 SOL. At most 5 open positions, at most 16 orders per batch.
+
+Exits (judged on value after all fees): bank half at +9% over cost, exit the rest at +14%, cut at -5%, trailing stop arms at +18% and fires on a 6% fall from best, max hold 45 slots, exit at once if the creator sells, if 20-slot net flow turns below -0.05 SOL, or if no trade for 600 slots. A 20% book drawdown brake halts new entries until the book recovers to within 10% of peak. Pending orders count against free cash. Deterministic: no clock, no environment, no unseeded randomness, no file reads; same batches always produce the same orders.
+
+Deliverable: main.py at the repo root, stdlib only, plus this prompt.txt and a README with the make.fun badges.
